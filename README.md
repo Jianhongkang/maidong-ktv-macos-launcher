@@ -85,6 +85,22 @@ Use Automator to wrap the launcher in an Application with Run AppleScript. Save 
 
 <img src="docs/screenshots/06-automator-app-save.png" alt="Saving Luna KTV as an Automator application" width="680">
 
+## 6. Customize the app icon
+
+1. Prepare a square PNG image with a transparent background.
+2. Open the PNG in Preview, press **Command+A**, then **Command+C**.
+3. In Finder, open Applications and select **Luna KTV.app**.
+4. Press **Command+I** to open Get Info.
+5. Click the small application icon at the top-left of the Get Info window (not the large preview).
+6. Press **Command+V** to replace the icon.
+7. Close Get Info and optionally drag the app to the Dock. If the old icon is cached in the Dock, remove and re-add its shortcut.
+
+To restore the default icon, select the small icon in Get Info and press Delete.
+
+<img src="docs/screenshots/07-final-app.png" alt="Final Luna KTV application with customized icon" width="260">
+
+The screenshot shows the finished app, not a standalone transparent icon asset. You can use your own artwork.
+
 ## Status and compatibility
 
 The original personal setup was tested with Apple Silicon, Android 14, audio/video playback, Mac browser control and iPhone remote control. The revised public launcher adds configurable paths, timeouts, device selection and cleanup; it still requires end-to-end macOS regression testing. Intel Macs, other Android versions and network configurations are unverified.
