@@ -91,6 +91,22 @@ KTV_AVD=Your_AVD ./scripts/Start_KTV.command
 
 完整 AppleScript、图标替换及清理桌面的步骤见 [Mac App 封装教程](docs/macos-app-setup.md)。
 
+## 06｜更换专属 App 图标
+
+1. 准备一张正方形、透明背景的 PNG 图片。
+2. 使用 Mac 自带的 Preview（预览）打开图片，按 **Command+A** 全选，再按 **Command+C** 复制。
+3. 打开 Finder，进入 Applications（应用程序），选中 **Luna KTV.app**。
+4. 按 **Command+I** 打开 Get Info（显示简介）。
+5. 点击简介窗口左上角的小应用图标，注意不是下方的大预览图。
+6. 按 **Command+V** 粘贴，完成图标替换。
+7. 关闭简介窗口，可将 App 拖入 Dock。如果 Dock 仍显示旧图标，可移除快捷方式后重新添加。
+
+如果想恢复默认图标，选中简介窗口左上角的小图标，再按 Delete 即可。
+
+<img src="docs/screenshots/07-final-app.png" alt="更换专属图标后的 Luna KTV 成品" width="260">
+
+这张截图展示的是最终 App 效果，并非独立的透明背景图标文件。也可以使用自己喜欢的图片作为图标。
+
 ## 测试状态
 
 个人原型已在 Apple Silicon Mac 和 Android 14 上验证音视频播放、电脑网页点歌及 iPhone 无线点歌。公开版新增设备识别、启动超时、路径配置和退出清理逻辑，尚需 macOS 实机完整回归。Intel Mac、其他 Android 版本及其他网络环境尚未验证。
