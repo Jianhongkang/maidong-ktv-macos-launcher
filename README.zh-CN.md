@@ -1,35 +1,106 @@
-# Luna KTV：麦动 KTV macOS 启动器
+<p align="center">
+  <img src="docs/screenshots/07-final-app.png" alt="Luna KTV 最终 Mac App" width="280">
+</p>
 
-这是一个独立的 macOS 自动化启动器，不是麦动 KTV 官方客户端，也不包含原项目 APK、歌曲、MV 或曲库。
+<h1 align="center">Luna KTV</h1>
+<p align="center">Mac 一键启动麦动 KTV · Android TV · iPhone 无线点歌</p>
+<p align="center"><a href="README.md">English</a> · <a href="docs/installation.md">安装指南</a> · <a href="docs/troubleshooting.md">常见问题</a> · <a href="docs/macos-app-setup.md">Mac App 封装</a></p>
+
+这是一个独立的 macOS 自动化启动器，不是麦动 KTV 官方客户端。起初只是想在 MacBook 上唱歌，后来解决了模拟器无声音、手机点歌网络隔离及 HTTP 403 问题，并把启动流程封装成自己的 Mac App。
 
 原项目：[maidong-ktv](https://github.com/ktv668899/maidong-ktv)。
 
-## 功能
+## 实现功能
 
-- 自动启动 Android TV 模拟器和已安装的麦动应用
-- 自动检测 Android 启动及网页服务状态
-- ADB 与 socat 局域网转发，统一使用 8765 端口
-- 自动打开电脑点歌网页，显示手机访问地址及二维码
-- Ctrl+C 停止服务，并关闭本次脚本启动的模拟器（不关闭原本已运行的模拟器）
+- 自动启动 Android TV 模拟器和已安装的麦动应用。
+- 检测 Android 启动及网页服务状态。
+- 通过 ADB 与 socat 实现局域网转发。
+- 自动打开 Mac 点歌网页，生成手机点歌二维码（可选）。
+- Ctrl+C 停止转发服务并关闭本次脚本启动的模拟器。
 
-## 快速开始
+## 01｜创建 Android TV 模拟器
 
-1. 安装 [Android Studio](https://developer.android.com/studio)，创建名为 Luna_KTV 的 Android TV ARM64 模拟器。个人原型实测 Android 14 / API 34，Apple Silicon Mac。
-2. 从[原项目 Releases](https://github.com/ktv668899/maidong-ktv/releases)获取 APK，核实来源，安装到模拟器，完成首次初始化。
-3. 在 Mac 终端执行 `brew install socat qrencode`（二维码工具可选）。
-4. 下载本仓库，在仓库目录执行：
+安装 [Android Studio](https://developer.android.com/studio)，在 Device Manager 中创建模拟器，建议名称为 `Luna_KTV`。以下为个人原型实测配置：
+
+| 配置 | 选择 |
+| --- | --- |
+| Mac | Apple Silicon |
+| Device | Television (1080p) |
+| Android | Android 14 / API 34 |
+| Services | Google APIs |
+| System Image | Android TV ARM 64 v8a |
+
+<img src="docs/screenshots/01-emulator-setup.png" alt="Android TV 模拟器配置截图" width="760">
+
+## 02｜安装麦动 KTV
+
+前往[原项目 Releases](https://github.com/ktv668899/maidong-ktv/releases)，自行获取并核实 APK 来源。启动模拟器，安装 APK，打开应用并完成首次曲库初始化。遇到安全提示时不要盲目跳过，也无需关闭 Play Protect。
+
+<img src="docs/screenshots/02-library-initialization.png" alt="麦动 KTV 首次曲库初始化" width="760">
+
+先确认 MV 和音频可以正常播放，再继续。
+
+### 避坑：有画面但没有声音
+
+个人测试中，在 AVD 的 config.ini 里明确设置 `hw.audioOutput = yes` 并 Cold Boot 后恢复声音，但未单独确定根因。完整命令见[音频问题排查](docs/troubleshooting.md#video-plays-but-audio-is-silent)。不要使用 Wipe Data。
+
+## 03｜解决 iPhone 扫码点歌
+
+通过 Homebrew 安装转发工具及可选的二维码工具：
+
+```sh
+brew install socat qrencode
+```
+
+Android 模拟器内部 IP 通常无法直接从手机访问，需要通过 ADB 和 socat 将网页点歌服务转发到 Mac 的私有局域网地址。
+
+实测外部端口使用 8766 时，网页能够加载，但点歌接口返回 HTTP 403 BAD_ORIGIN。将内外端口统一为 **8765** 后，Mac 和 iPhone 都可正常点歌。
+
+<img src="docs/screenshots/03-origin-debug-redacted.png" alt="浏览器开发者工具定位 403 错误，已脱敏" width="640">
+
+手机与 Mac 需要连接同一可信局域网。使用启动器生成的新二维码，而不是模拟器原始二维码。不要将点歌端口暴露到公网。
+
+## 04｜一键启动与自动生成二维码
+
+下载或克隆仓库，在仓库根目录执行：
 
 ```sh
 chmod +x scripts/Start_KTV.command
 ./scripts/Start_KTV.command
 ```
 
-模拟器名称不同可通过 `KTV_AVD=Your_AVD ./scripts/Start_KTV.command` 指定。手机与 Mac 连接同一可信局域网，扫描终端显示的新二维码，不使用模拟器原始二维码。
+模拟器名称不同时：
 
-详见[安装](docs/installation.md)、[常见问题](docs/troubleshooting.md)、[封装 Mac App](docs/macos-app-setup.md)。
+```sh
+KTV_AVD=Your_AVD ./scripts/Start_KTV.command
+```
 
-## 安全及版权
+脚本会显示电脑及手机访问地址，自动打开电脑点歌网页。安装 qrencode 后，还会生成手机点歌二维码。唱歌期间保持 Terminal 打开，结束时按 Ctrl+C。
 
-只在可信局域网使用，不进行公网端口映射。局域网内的其他设备可能能够访问点歌服务；不应将其视为认证或隔离机制。请核实 APK 来源与原项目使用条款，使用你有权访问的内容。本仓库 MIT 许可仅适用于自己的启动代码和文档，不涉及原项目及第三方音乐版权。
+<img src="docs/screenshots/04-launcher-success-redacted.png" alt="个人原型一键启动成功，已脱敏" width="680">
 
-个人原型功能已实测；公开版增加了设备识别、超时及清理逻辑，仍需在 macOS 实机进行完整回归。其他 Mac 和 Android 版本尚未验证。
+<img src="docs/screenshots/05-qr-and-browser-script.png" alt="个人原型二维码和浏览器自动化代码" width="680">
+
+以上截图来自已实测的个人原型，并非对当前公开版脚本重新执行的结果。其他配置及排查步骤见[安装指南](docs/installation.md)和[常见问题](docs/troubleshooting.md)。
+
+## 05｜封装成专属 Mac App
+
+打开 Mac 自带的 Automator，创建 Application，添加 Run AppleScript，调用启动脚本。保存到 Applications，再换上专属图标，即可从应用程序列表或 Dock 启动。
+
+<img src="docs/screenshots/06-automator-app-save.png" alt="Automator 保存 Luna KTV 应用程序" width="680">
+
+完整 AppleScript、图标替换及清理桌面的步骤见 [Mac App 封装教程](docs/macos-app-setup.md)。
+
+## 测试状态
+
+个人原型已在 Apple Silicon Mac 和 Android 14 上验证音视频播放、电脑网页点歌及 iPhone 无线点歌。公开版新增设备识别、启动超时、路径配置和退出清理逻辑，尚需 macOS 实机完整回归。Intel Mac、其他 Android 版本及其他网络环境尚未验证。
+
+## 安全、版权及许可
+
+本仓库只包含独立启动代码和文档，不包含 APK、歌曲、MV 或曲库。感谢[麦动 KTV 原项目](https://github.com/ktv668899/maidong-ktv)作者。请自行获取 APK，遵守原项目条款，并仅使用有权访问的内容。
+
+本仓库 MIT 许可仅适用于独立启动代码和文档，不涉及原项目及第三方音乐版权。
+
+仅在可信私有局域网使用，局域网内其他设备可能可以访问点歌服务；绑定私有 IP 不等于身份认证。不要暴露端口至公网。
+
+教程截图均来自个人实际搭建过程，相关图片经过裁剪或隐私脱敏处理。
