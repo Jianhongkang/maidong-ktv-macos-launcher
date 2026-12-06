@@ -44,6 +44,10 @@
 
 个人测试中，在 AVD 的 config.ini 里明确设置 `hw.audioOutput = yes` 并 Cold Boot 后恢复声音，但未单独确定根因。完整命令见[音频问题排查](docs/troubleshooting.md#video-plays-but-audio-is-silent)。不要使用 Wipe Data。
 
+### 避坑：蓝牙话筒已连接，但伴奏仍从 MacBook 播放
+
+如果 Mac 浏览器播放音乐时蓝牙话筒有声音，而 KTV 仍从电脑扬声器播放，请先关闭模拟器，将 AVD 配置中的 `hw.audioInput = no`、`hw.audioOutput = yes` 设置好，在 macOS 系统设置 > 声音 > 输出中选择蓝牙话筒，再重新启动 Luna KTV。个人原型已实测解决该问题，但具体底层音频路由机制尚未通过日志验证。不需要修改启动脚本或 Automator。完整命令见[蓝牙音频排查](docs/troubleshooting.md#bluetooth-microphone-connected-but-music-plays-through-mac-speakers)。
+
 ## 03｜解决 iPhone 扫码点歌
 
 通过 Homebrew 安装转发工具及可选的二维码工具：
@@ -109,7 +113,7 @@ KTV_AVD=Your_AVD ./scripts/Start_KTV.command
 
 ## 测试状态
 
-个人原型已在 Apple Silicon Mac 和 Android 14 上验证音视频播放、电脑网页点歌及 iPhone 无线点歌。公开版新增设备识别、启动超时、路径配置和退出清理逻辑，尚需 macOS 实机完整回归。Intel Mac、其他 Android 版本及其他网络环境尚未验证。
+个人原型已在 Apple Silicon Mac 和 Android 14 上验证音视频播放、蓝牙K歌话筒输出、电脑网页点歌及 iPhone 无线点歌。公开版新增设备识别、启动超时、路径配置和退出清理逻辑，尚需 macOS 实机完整回归。Intel Mac、其他 Android 版本及其他网络环境尚未验证。
 
 ## 安全、版权及许可
 
