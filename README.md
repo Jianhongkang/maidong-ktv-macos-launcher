@@ -42,6 +42,10 @@ Test audio and video in the emulator before proceeding.
 
 In the original setup, explicitly setting `hw.audioOutput = yes` in the AVD configuration and performing a Cold Boot restored audio. The precise cause was not isolated. See the [audio troubleshooting instructions](docs/troubleshooting.md#video-plays-but-audio-is-silent).
 
+### Bluetooth microphone connected, but music still plays through the Mac?
+
+If ordinary Mac audio plays through the Bluetooth karaoke microphone but the emulator does not, stop the emulator, set `hw.audioInput = no` and keep `hw.audioOutput = yes` in the AVD configuration. Select the Bluetooth device under macOS Sound > Output, then restart Luna KTV. This fixed the issue in the original personal setup; the exact audio-routing mechanism was not verified. No launcher or Automator changes are required. See [Bluetooth audio troubleshooting](docs/troubleshooting.md#bluetooth-microphone-connected-but-music-plays-through-mac-speakers).
+
 ## 3. Enable phone remote control
 
 Install the required Homebrew dependency and optional QR tool:
@@ -103,7 +107,7 @@ The screenshot shows the finished app, not a standalone transparent icon asset. 
 
 ## Status and compatibility
 
-The original personal setup was tested with Apple Silicon, Android 14, audio/video playback, Mac browser control and iPhone remote control. The revised public launcher adds configurable paths, timeouts, device selection and cleanup; it still requires end-to-end macOS regression testing. Intel Macs, other Android versions and network configurations are unverified.
+The original personal setup was tested with Apple Silicon, Android 14, audio/video playback, Bluetooth karaoke microphone output, Mac browser control and iPhone remote control. The revised public launcher adds configurable paths, timeouts, device selection and cleanup; it still requires end-to-end macOS regression testing. Intel Macs, other Android versions and network configurations are unverified.
 
 ## Security, attribution and license
 
