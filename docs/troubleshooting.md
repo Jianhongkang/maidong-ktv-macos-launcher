@@ -13,6 +13,34 @@ printf '%s\n' 'hw.audioOutput = yes' >> "$CFG"
 
 Use Device Manager > Cold Boot, not Wipe Data. This combination restored audio in the personal setup; the precise cause was not isolated.
 
+## Bluetooth microphone connected but music plays through Mac speakers
+
+If normal macOS audio (for example, a browser video) plays through a Bluetooth karaoke microphone with a built-in speaker, but Maidong KTV still uses the Mac speakers, try disabling the emulator's audio input while keeping audio output enabled.
+
+如果 Mac 普通音乐能通过蓝牙话筒播放，但 KTV 仍从电脑外放，可以尝试关闭模拟器音频输入，保留音频输出。
+
+1. Stop Luna KTV and make sure the emulator has shut down.
+2. Back up the AVD configuration and update the two settings. Substitute your actual AVD name if necessary.
+
+```sh
+CFG="$HOME/.android/avd/Luna_KTV.avd/config.ini"
+cp -p "$CFG" "$CFG.audio.bak"
+sed -i '' '/^hw.audioInput[[:space:]]*=/d; /^hw.audioOutput[[:space:]]*=/d' "$CFG"
+printf '%s\n' 'hw.audioInput = no' 'hw.audioOutput = yes' >> "$CFG"
+grep -i audio "$CFG"
+```
+
+3. Connect the Bluetooth microphone and select it in macOS System Settings > Sound > Output.
+4. Restart Luna KTV (Cold Boot if necessary) and test playback. Do not select Wipe Data.
+
+This fixed Bluetooth playback in the personal Apple Silicon / Android 14 prototype. An input/output routing or Bluetooth profile conflict is a possible explanation, not a confirmed root cause. Disabling emulator audio input prevents Android apps from recording through that input; it does not disable a microphone's independent hardware mixing if supported. A Bluetooth microphone without speaker playback or hardware mixing may behave differently.
+
+The AVD setting persists across launches. No changes to the shell launcher or Automator app are needed. To restore the original audio input setting, stop the emulator and restore the backup:
+
+```sh
+cp -p "$CFG.audio.bak" "$CFG"
+```
+
 ## Phone cannot open the QR link
 
 The Android emulator uses an isolated network. Its internal address (often 10.0.2.15) is not the Mac's LAN address. Use the launcher-generated QR or the printed phone URL. Ensure the phone and Mac are on the same trusted Wi-Fi, with client isolation disabled if appropriate. Review macOS firewall settings; do not disable the firewall wholesale.
